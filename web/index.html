@@ -5,21 +5,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Qué ver en Uruguay, por IMDb</title>
 <meta name="description" content="Películas y series de Netflix, Disney+, Prime Video, HBO Max y Apple TV en Uruguay, ordenadas por puntaje de IMDb.">
-<meta name="theme-color" content="#0f2a30">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f2a30'/%3E%3Cpath d='M11 8l13 8-13 8z' fill='%23f7c948'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#17150f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23b3301b'/%3E%3Cpath d='M11 8l13 8-13 8z' fill='%23f4f4ef'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..700&family=Londrina+Solid:wght@400;900&display=swap">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
 <header>
+  <span class="signo sol" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="14"/><path d="M32 4v8M32 52v8M4 32h8M52 32h8M12 12l6 6M46 46l6 6M52 12l-6 6M18 46l-6 6M27 29v1M37 29v1M27 37h10"/></svg></span>
   <h1>Qué ver en Uruguay</h1>
+  <span class="corte" aria-hidden="true"></span>
+  <span class="signo pez" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M6 32c10-17 28-17 40 0c-12 17-30 17-40 0zM46 32l12-12v24zM24 21v22M33 21v22M15 30v1"/></svg></span>
+  <span class="signo barco" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M8 42h48l-8 13H16zM32 42V7M32 10l18 24H32M26 17L13 34h13M4 61h56"/></svg></span>
   <input id="q" type="search" placeholder="Buscar película o serie" aria-label="Buscar película o serie" autocomplete="off">
   <button id="cuenta" type="button" hidden></button>
 </header>
-
-<section id="portada" aria-label="Sugerencia" hidden></section>
 
 <section class="filtros" aria-label="Filtros">
   <div class="grupo" id="plataformas" role="group" aria-label="Plataformas"></div>
@@ -46,7 +48,10 @@
 </section>
 
 <main>
-  <p id="estado" role="status">Cargando el catálogo…</p>
+  <div class="barra">
+    <p id="estado" role="status">Cargando el catálogo…</p>
+    <button id="azar" type="button" hidden>Elegime una</button>
+  </div>
   <ul id="lista"></ul>
   <div id="fin"></div>
 </main>

@@ -23,7 +23,6 @@ const QUERY = `query($f: TitleFilter, $n: Int!, $o: Int, $p: Country!) {
         genres { translation(language: "es") }
         externalIds { imdbId }
         scoring { imdbScore imdbVotes }
-        backdrops { backdropUrl }
       }
       es: content(country: UY, language: "es") { title posterUrl shortDescription }
       offers(country: $p, platform: WEB) {
@@ -137,14 +136,10 @@ for (const n of titulos.values()) {
   });
   const poster = (c.posterUrl || n.es?.posterUrl || '').match(/\/poster\/(\d+)\//)?.[1];
 
-  // Imagen panorámica solo para lo que puede salir en la portada.
-  const portada = c.scoring?.imdbScore >= 7 && c.scoring.imdbVotes >= 10000
-    ? +(c.backdrops?.[0]?.backdropUrl.match(/\/backdrop\/(\d+)\//)?.[1] ?? 0) : 0;
-
   items.push([
     n.id, n.objectType === 'SHOW' ? 1 : 0, titulo, otros, c.originalReleaseYear ?? 0,
     c.scoring?.imdbScore ?? 0, Math.round(c.scoring?.imdbVotes ?? 0),
-    c.runtime ?? 0, gs, poster ? +poster : 0, bits, c.externalIds?.imdbId ?? '', portada,
+    c.runtime ?? 0, gs, poster ? +poster : 0, bits, c.externalIds?.imdbId ?? '',
   ]);
   detalle[n.id] = [c.shortDescription || n.es?.shortDescription || '', links];
 }

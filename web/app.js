@@ -39,8 +39,10 @@ function poster(x, tam) {
   return caja;
 }
 
+// El color dice la franja: rojo 8 o más, ocre 7 o más, azul 6 o más.
+const franja = (n) => (n >= 8 ? 'alta' : n >= 7 ? 'buena' : n >= 6 ? 'media' : '');
 const nota = (x) => x.nota
-  ? el('span', { className: 'nota' }, x.nota.toLocaleString('es-UY', { minimumFractionDigits: 1 }), el('small', {}, 'IMDb'))
+  ? el('span', { className: `nota ${franja(x.nota)}` }, x.nota.toLocaleString('es-UY', { minimumFractionDigits: 1 }), el('small', {}, 'IMDb'))
   : el('span', { className: 'nota sin' }, 'Sin IMDb');
 
 function botonVista(x) {
@@ -194,29 +196,20 @@ function filtrar(conservar = false) {
     $('#lista').replaceChildren(...filtrados.slice(0, mostrados).map(tarjeta));
   }
   observarFin();
-  if (!conservar || !sugerida || vistas.has(sugerida.id)) sugerir();
+  $('#azar').hidden = !libres().length;
 }
 
-// Portada: una no vista al azar, bien puntuada, dentro de los filtros elegidos.
+// Una no vista al azar, bien puntuada, dentro de los filtros elegidos.
 let sugerida = null;
-function sugerir() {
-  const p = $('#portada');
-  const libres = filtrados.filter((x) => x.fondo && !vistas.has(x.id));
-  const buenas = libres.filter((x) => x.nota >= 8);
-  const opciones = (buenas.length > 4 ? buenas : libres).filter((x, _, l) => l.length < 2 || x !== sugerida);
-  p.hidden = !opciones.length || !!$('#q').value.trim() || F.vistas === 'si';
-  if (p.hidden) { sugerida = null; return; }
-  const x = sugerida = opciones[Math.floor(Math.random() * opciones.length)];
-  const ver = el('button', { type: 'button', className: 'fuerte' }, 'Ver ficha');
-  ver.onclick = () => ficha(x);
-  const otra = el('button', { type: 'button', id: 'otra' }, 'Elegime otra');
-  otra.onclick = () => { sugerir(); $('#otra')?.focus(); };
-  p.replaceChildren(
-    el('img', { alt: '', src: `https://images.justwatch.com/backdrop/${x.fondo}/${innerWidth > 700 ? 's1440' : 's640'}/p.webp`, onerror: (e) => e.target.remove() }),
-    el('div', { className: 'sugerida' }, nota(x), logos(x), el('h2', {}, x.titulo),
-      el('p', {}, [meta(x), ...x.generos.slice(0, 3)].join(', ')),
-      el('div', { className: 'acciones' }, ver, otra)));
+const libres = () => filtrados.filter((x) => !vistas.has(x.id));
+function elegir() {
+  const l = libres(), buenas = l.filter((x) => x.nota >= 7.5);
+  const opciones = (buenas.length > 4 ? buenas : l).filter((x, _, t) => t.length < 2 || x !== sugerida);
+  if (!opciones.length) return;
+  sugerida = opciones[Math.floor(Math.random() * opciones.length)];
+  ficha(sugerida, true);
 }
+$('#azar').onclick = elegir;
 
 const vigia = new IntersectionObserver(([e]) => {
   if (!e.isIntersecting || mostrados >= filtrados.length) return;
@@ -237,7 +230,7 @@ function cargarDetalle() {
   return detalle;
 }
 
-async function ficha(x) {
+async function ficha(x, alAzar = false) {
   const d = $('#ficha');
   const sinopsis = el('p', {}, 'Cargando…');
   const acciones = el('div', { className: 'acciones' });
@@ -254,6 +247,11 @@ async function ficha(x) {
     resto.push(b);
   }
   if (x.imdb) resto.push(el('a', { href: `https://www.imdb.com/title/${x.imdb}/`, target: '_blank', rel: 'noopener' }, 'Ver en IMDb'));
+  if (alAzar) {
+    const otra = el('button', { type: 'button', id: 'otra' }, 'Elegime otra');
+    otra.onclick = () => { elegir(); $('#otra')?.focus(); };
+    resto.push(otra);
+  }
   resto.push(cerrar);
   acciones.append(...resto);
   const duracion = x.min ? `${x.min} min${x.serie ? ' por capítulo' : ''}` : null;
@@ -559,8 +557,8 @@ addEventListener('storage', (e) => {
 try {
   const d = await pedirJson('data/catalogo.json');
   generos = d.generos;
-  items = d.items.map(([id, t, titulo, otros, anio, n, votos, min, gs, p, bits, imdb, fondo]) => ({
-    id, serie: t === 1, titulo, otros, anio, nota: n, votos, min, generos: gs.map((g) => generos[g]), poster: p, bits, imdb, fondo,
+  items = d.items.map(([id, t, titulo, otros, anio, n, votos, min, gs, p, bits, imdb]) => ({
+    id, serie: t === 1, titulo, otros, anio, nota: n, votos, min, generos: gs.map((g) => generos[g]), poster: p, bits, imdb,
     busca: normal([titulo, ...otros].join(' ')),
   }));
   porId = new Map(items.map((x) => [x.id, x]));
