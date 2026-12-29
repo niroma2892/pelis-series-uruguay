@@ -1,7 +1,7 @@
 // Cuentas, amigos y sincronización con Supabase. La clave es pública: protegen las reglas de supabase/esquema.sql.
 const URL_NUBE = 'https://zvrbjldhainopsvqhrin.supabase.co';
 const CLAVE = 'sb_publishable_6UsiqrCu-9U7EdqLYx_IFg_0K9-xueU';
-export const CUENTAS_ACTIVAS = false; // pasar a true cuando la base y el login con Google estén listos
+export const CUENTAS_ACTIVAS = true; // false oculta el login
 
 const sb = CUENTAS_ACTIVAS ? window.supabase?.createClient(URL_NUBE, CLAVE, { auth: { flowType: 'pkce' } }) : null;
 export const disponible = !!sb;
