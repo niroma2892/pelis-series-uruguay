@@ -6,7 +6,7 @@ Buscador de películas y series disponibles en Uruguay en Netflix, Disney+, Prim
 
 - `scripts/actualizar-catalogo.mjs` baja el catálogo de Uruguay desde JustWatch y genera `web/data/`.
 - `web/` es la página: HTML, CSS y JavaScript, sin dependencias.
-- `.github/workflows/publicar.yml` regenera el catálogo y publica en GitHub Pages todos los días y con cada push a `main`.
+- `.github/workflows/publicar.yml` regenera el catálogo y publica en GitHub Pages todos los días. Con cada push a `main` vuelve a publicar, reusando el catálogo del día.
 
 Lo marcado como visto se guarda en el navegador (`localStorage`). Se puede exportar e importar desde el pie de la página.
 

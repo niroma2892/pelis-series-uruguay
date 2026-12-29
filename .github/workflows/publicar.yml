@@ -18,7 +18,7 @@ concurrency:
 jobs:
   publicar:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -27,7 +27,16 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - run: node scripts/actualizar-catalogo.mjs
+      - id: dia
+        run: echo "fecha=$(date +%F)" >> "$GITHUB_OUTPUT"
+      # Una sola descarga por día, salvo que cambie el script.
+      - id: catalogo
+        uses: actions/cache@v6
+        with:
+          path: web/data
+          key: catalogo-${{ steps.dia.outputs.fecha }}-${{ hashFiles('scripts/actualizar-catalogo.mjs') }}
+      - if: steps.catalogo.outputs.cache-hit != 'true'
+        run: node scripts/actualizar-catalogo.mjs
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

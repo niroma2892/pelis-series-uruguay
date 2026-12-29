@@ -29,12 +29,15 @@ const QUERY = `query($f: TitleFilter, $n: Int!, $o: Int) {
   }
 }`;
 
+const PAUSA = 1200; // ms entre pedidos: más rápido, JustWatch responde 429
+let proximo = 0;
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function pedir(filtro, desde, cantidad = PAGINA) {
   let ultimo;
-  for (let intento = 0; intento < 5; intento++) {
-    if (intento) await esperar(2000 * 2 ** intento);
+  for (let intento = 0; intento < 6; intento++) {
+    await esperar(Math.max(0, proximo - Date.now()));
+    proximo = Date.now() + PAUSA;
     try {
       const r = await fetch(API, {
         method: 'POST',
@@ -42,11 +45,19 @@ async function pedir(filtro, desde, cantidad = PAGINA) {
         body: JSON.stringify({ query: QUERY, variables: { f: filtro, n: cantidad, o: desde } }),
         signal: AbortSignal.timeout(45000),
       });
+      if (r.status === 429) {
+        const pedida = Number(r.headers.get('retry-after')) || 0;
+        proximo = Date.now() + Math.max(pedida, 60 * (intento + 1)) * 1000;
+        console.log(`Límite de pedidos; espero ${Math.round((proximo - Date.now()) / 1000)} s`);
+      }
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const j = await r.json();
       if (j.errors) throw new Error(JSON.stringify(j.errors).slice(0, 400));
       return j.data.popularTitles;
-    } catch (e) { ultimo = e; }
+    } catch (e) {
+      ultimo = e;
+      proximo = Math.max(proximo, Date.now() + 2000 * 2 ** intento);
+    }
   }
   throw new Error(`JustWatch no respondió: ${ultimo.message}`);
 }
@@ -65,7 +76,6 @@ async function recorrer(plataforma, tipo, min, max) {
   }
   for (const { node } of primera.edges) titulos.set(node.id, node);
   for (let o = PAGINA; o < Math.min(primera.totalCount, TOPE); o += PAGINA) {
-    await esperar(120);
     for (const { node } of (await pedir(filtro, o)).edges) titulos.set(node.id, node);
   }
 }
