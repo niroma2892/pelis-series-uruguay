@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Qué ver en Uruguay, por IMDb</title>
-<meta name="description" content="Películas y series de Netflix, Disney+, Prime Video y HBO Max en Uruguay, ordenadas por puntaje de IMDb.">
+<meta name="description" content="Películas y series de Netflix, Disney+, Prime Video, HBO Max y Apple TV en Uruguay, ordenadas por puntaje de IMDb.">
 <meta name="theme-color" content="#0f2a30">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f2a30'/%3E%3Cpath d='M11 8l13 8-13 8z' fill='%23f7c948'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,12 +16,15 @@
 <header>
   <h1>Qué ver en Uruguay</h1>
   <input id="q" type="search" placeholder="Buscar película o serie" aria-label="Buscar película o serie" autocomplete="off">
+  <button id="cuenta" type="button" hidden></button>
 </header>
+
+<section id="portada" aria-label="Sugerencia" hidden></section>
 
 <section class="filtros" aria-label="Filtros">
   <div class="grupo" id="plataformas" role="group" aria-label="Plataformas"></div>
   <div class="grupo seg" id="vistas" role="group" aria-label="Vistas o no vistas">
-    <button data-v="no">No vistas</button><button data-v="si">Vistas</button><button data-v="todas">Todas</button>
+    <button data-v="no">No vistas</button><button data-v="si">Vistas</button><button data-v="todas">Todas</button><button data-v="quiero">Quiero ver</button><button data-v="recos" hidden>Recomendadas</button>
   </div>
   <div class="grupo seg" id="tipo" role="group" aria-label="Tipo">
     <button data-v="todo">Todo</button><button data-v="peli">Películas</button><button data-v="serie">Series</button>
@@ -50,14 +53,17 @@
 
 <footer>
   <p><span id="fecha"></span> Disponibilidad y puntajes de IMDb vía <a href="https://www.justwatch.com/uy" rel="noopener">JustWatch</a>. Web personal, sin relación con IMDb ni con las plataformas.</p>
-  <p>Lo que marcás como visto se guarda solo en este navegador. Para llevarlo a otro dispositivo:
+  <p>Apple TV se estima con lo que comparten otros países, porque JustWatch todavía no publica su catálogo de Uruguay.</p>
+  <p><span id="donde">Lo que marcás se guarda solo en este navegador. Para llevarlo a otro dispositivo:</span>
     <button id="exportar">Exportar vistas</button>
     <button id="importar">Importar vistas</button>
     <input id="archivo" type="file" accept="application/json,.json" hidden></p>
 </footer>
 
 <dialog id="ficha" aria-labelledby="ficha-titulo"></dialog>
+<dialog id="panel" aria-labelledby="panel-titulo"></dialog>
 <div id="aviso" role="status" hidden><span></span><button>Deshacer</button></div>
+<script src="vendor/supabase.js" defer></script>
 <script src="app.js" type="module"></script>
 </body>
 </html>
